@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚖️ 동생 만행 재판소</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nanum Gothic', sans-serif; background: #1a1a2e; color: #e0e0e0; min-height: 100vh; background-image: radial-gradient(ellipse at top, #16213e 0%, #1a1a2e 60%); }
+.court-header { text-align: center; padding: 2rem 1rem 1rem; border-bottom: 2px solid #c9a84c; background: linear-gradient(180deg, #0f0f23 0%, #1a1a2e 100%); }
+.court-header::before { content: '⚖️'; font-size: 2.5rem; display: block; margin-bottom: 8px; }
+.court-title { font-size: 1.6rem; font-weight: 700; color: #c9a84c; letter-spacing: 3px; font-family: 'Nanum Myeongjo', serif; }
+.court-subtitle { font-size: 0.85rem; color: #888; margin-top: 4px; letter-spacing: 2px; font-family: 'Nanum Myeongjo', serif; }
+.role-bar { display: flex; gap: 12px; justify-content: center; padding: 1rem; background: #0f0f23; border-bottom: 1px solid #333; }
+.role-btn { padding: 8px 24px; border-radius: 6px; border: 1.5px solid; font-family: 'Nanum Gothic', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.2s; background: transparent; }
+.role-btn.prosecutor { border-color: #c9a84c; color: #c9a84c; }
+.role-btn.prosecutor.active { background: #c9a84c; color: #0f0f23; }
+.role-btn.defendant { border-color: #8888aa; color: #8888aa; }
+.role-btn.defendant.active { background: #8888aa; color: #0f0f23; }
+.stats-bar { display: flex; gap: 12px; padding: 1rem; justify-content: center; flex-wrap: wrap; background: #0f0f23; border-bottom: 2px solid #c9a84c; }
+.stat-card { background: #16213e; border: 1px solid #c9a84c44; border-radius: 8px; padding: 10px 20px; text-align: center; min-width: 100px; }
+.stat-num { font-size: 1.8rem; font-weight: 800; color: #c9a84c; line-height: 1; }
+.stat-label { font-size: 0.75rem; color: #888; margin-top: 4px; }
+.main { max-width: 800px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
+.section-title { font-size: 0.8rem; font-weight: 700; color: #c9a84c; letter-spacing: 2px; margin: 1.2rem 0 0.6rem; display: flex; align-items: center; gap: 8px; font-family: 'Nanum Myeongjo', serif; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: #c9a84c44; }
+.add-form { background: #16213e; border: 1px solid #c9a84c44; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.add-form select, .add-form input, .add-form textarea { background: #0f0f23; border: 1px solid #333; border-radius: 6px; color: #e0e0e0; font-family: 'Nanum Gothic', sans-serif; font-size: 0.9rem; padding: 7px 10px; width: 100%; margin-bottom: 8px; }
+.add-form textarea { resize: none; min-height: 60px; }
+.btn-add { background: #c9a84c; color: #0f0f23; border: none; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.9rem; font-weight: 800; padding: 8px 20px; cursor: pointer; width: 100%; margin-top: 4px; letter-spacing: 1px; }
+.btn-add:hover { background: #e0bc5a; }
+.crime-card { background: #16213e; border: 1px solid #333; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; position: relative; }
+.card-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
+.btn-action { background: transparent; border: 1px solid #333; font-size: 0.75rem; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-family: 'Nanum Gothic', sans-serif; font-weight: 700; transition: all 0.15s; }
+.btn-edit { color: #c9a84c88; border-color: #c9a84c33; }
+.btn-edit:hover { color: #c9a84c; background: #2a2010; border-color: #c9a84c; }
+.btn-delete { color: #55555580; border-color: #33333380; }
+.btn-delete:hover { color: #e55; background: #2a1a1a; border-color: #e5555555; }
+.crime-badge { font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+.badge-fart { background: #2d1f0e; color: #f5a623; border: 1px solid #f5a62355; }
+.badge-photo { background: #1a2d1a; color: #6fcf6f; border: 1px solid #6fcf6f55; }
+.badge-etc { background: #1e1e2e; color: #a78bfa; border: 1px solid #a78bfa55; }
+.crime-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; padding-right: 80px; }
+.crime-desc { font-size: 0.9rem; color: #ccc; flex: 1; line-height: 1.5; }
+.crime-meta { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.crime-date { font-size: 0.75rem; color: #666; }
+.counter-row { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.counter-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #c9a84c66; background: transparent; color: #c9a84c; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.15s; }
+.counter-btn:hover { background: #c9a84c; color: #0f0f23; }
+.counter-num { font-size: 1.1rem; font-weight: 800; color: #c9a84c; min-width: 20px; text-align: center; }
+.edit-form { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #c9a84c33; }
+.edit-form select, .edit-form textarea { background: #0f0f23; border: 1px solid #c9a84c44; border-radius: 6px; color: #e0e0e0; font-family: 'Nanum Gothic', sans-serif; font-size: 0.85rem; padding: 7px 10px; width: 100%; margin-bottom: 6px; }
+.edit-form textarea { resize: none; min-height: 55px; }
+.btn-edit-save { padding: 5px 14px; background: #c9a84c; color: #0f0f23; border: none; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; margin-right: 6px; }
+.btn-edit-cancel { padding: 5px 12px; background: transparent; border: 1px solid #333; color: #666; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.8rem; cursor: pointer; }
+.rebuttal-area { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #333; }
+.rebuttal-label { font-size: 0.72rem; color: #8888aa; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+.rebuttal-text { font-size: 0.85rem; color: #aaaac8; line-height: 1.5; padding: 6px 10px; background: #1a1a2e; border-radius: 6px; border-left: 3px solid #8888aa; }
+.rebuttal-input { width: 100%; background: #1a1a2e; border: 1px solid #8888aa66; border-radius: 6px; color: #aaaac8; font-family: 'Nanum Gothic', sans-serif; font-size: 0.85rem; padding: 7px 10px; resize: none; min-height: 50px; }
+.btn-rebuttal { margin-top: 6px; padding: 5px 14px; background: #8888aa; color: #0f0f23; border: none; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.evidence-area { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #333; }
+.evidence-label { font-size: 0.72rem; color: #6fcf6f; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+.evidence-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.evidence-img { width: 72px; height: 72px; border-radius: 6px; object-fit: cover; border: 1px solid #6fcf6f44; cursor: pointer; }
+.btn-evidence { padding: 5px 12px; background: transparent; border: 1px solid #6fcf6f55; color: #6fcf6f; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.78rem; cursor: pointer; margin-top: 4px; }
+.btn-evidence:hover { background: #1a2d1a; }
+.photo-input { display: none; }
+.bedtime-banner { padding: 10px 1rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #333; background: #0f0f23; }
+.bedtime-info { font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+.bedtime-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.bedtime-dot.late { background: #e55; box-shadow: 0 0 6px #e5555588; }
+.bedtime-dot.ok { background: #6fcf6f; box-shadow: 0 0 6px #6fcf6f88; }
+.bedtime-set { display: flex; gap: 6px; align-items: center; }
+.bedtime-input { background: #1a1a2e; border: 1px solid #333; border-radius: 6px; color: #e0e0e0; font-family: 'Nanum Gothic', sans-serif; font-size: 0.85rem; padding: 4px 8px; }
+.btn-bedtime { padding: 4px 12px; background: transparent; border: 1px solid #8888aa66; color: #8888aa; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.btn-bedtime:hover { background: #8888aa22; }
+.deal-area { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #c9a84c33; }
+.deal-label { font-size: 0.72rem; color: #c9a84c; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; }
+.deal-text { font-size: 0.85rem; color: #e0c97a; line-height: 1.5; padding: 6px 10px; background: #1e1a0e; border-radius: 6px; border-left: 3px solid #c9a84c; margin-bottom: 6px; }
+.deal-input { width: 100%; background: #1e1a0e; border: 1px solid #c9a84c44; border-radius: 6px; color: #e0c97a; font-family: 'Nanum Gothic', sans-serif; font-size: 0.85rem; padding: 7px 10px; resize: none; min-height: 50px; }
+.btn-deal { margin-top: 6px; padding: 5px 14px; background: #c9a84c22; color: #c9a84c; border: 1px solid #c9a84c66; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.deal-actions { display: flex; gap: 6px; margin-top: 6px; }
+.btn-accept { padding: 5px 14px; background: #1a3a1a; color: #6fcf6f; border: 1px solid #6fcf6f55; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.btn-reject { padding: 5px 14px; background: #2a1a1a; color: #e55; border: 1px solid #e5555555; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.deal-status { font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+.deal-status.accepted { background: #1a3a1a; color: #6fcf6f; }
+.deal-status.rejected { background: #2a1a1a; color: #e55; }
+.empty-msg { text-align: center; color: #444; font-size: 0.9rem; padding: 3rem 0 1rem; letter-spacing: 1px; line-height: 2; font-family: 'Nanum Myeongjo', serif; }
+.gavel-stamp { text-align: center; padding: 2.5rem 0 1rem; font-size: 0.78rem; color: #333; letter-spacing: 3px; font-family: 'Nanum Myeongjo', serif; }
+</style>
+</head>
+<body>
+<div class="court-header">
+  <div class="court-title">동생 만행 재판소</div>
+  <div class="court-subtitle">CASE NO. 2026 — 피고인: 동생</div>
+</div>
+<div class="role-bar">
+  <button class="role-btn prosecutor" onclick="setRole('prosecutor')">🟡 검사 (누나)</button>
+  <button class="role-btn defendant" onclick="setRole('defendant')">⚪ 피고인 (동생)</button>
+</div>
+<div id="bedtime-banner"></div>
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-card"><div class="stat-num" id="total-count">0</div><div class="stat-label">총 죄목 수</div></div>
+  <div class="stat-card"><div class="stat-num" id="fart-count">0</div><div class="stat-label">벽방구 💨</div></div>
+  <div class="stat-card"><div class="stat-num" id="photo-count">0</div><div class="stat-label">엽사 📸</div></div>
+  <div class="stat-card"><div class="stat-num" id="rebuttal-count">0</div><div class="stat-label">반박 횟수</div></div>
+</div>
+<div class="main">
+  <div id="add-form-area"></div>
+  <div class="section-title">📋 죄목 목록</div>
+  <div id="crimes-list"></div>
+  <div class="gavel-stamp">🔨 본 재판소는 누나의 권위 하에 운영됩니다</div>
+</div>
+
+<script>
+const KEY = 'trial_v5';
+let db = { crimes: [], customTypes: [], bedtime: null, bedtimeHistory: [] };
+let role = null;
+let editingId = null;
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e) {} }
+function load() {
+  try { const s = localStorage.getItem(KEY); if (s) db = JSON.parse(s); } catch(e) {}
+  render();
+}
+
+function setRole(r) {
+  role = r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.role-btn.' + r).classList.add('active');
+  editingId = null;
+  render();
+}
+
+function render() { renderForm(); renderCrimes(); updateStats(); renderBedtime(); }
+
+function renderBedtime() {
+  const banner = document.getElementById('bedtime-banner');
+  const b = db.bedtime;
+  const isLate = b && (parseInt(b) >= 24 || parseInt(b) <= 5);
+  const dot = b ? `<span class="bedtime-dot ${isLate ? 'late' : 'ok'}"></span>` : '';
+  const msg = b ? `${dot} <span style="color:#aaa">동생 오늘 취침 예정:</span> <span style="color:${isLate?'#e55':'#6fcf6f'};font-weight:700">${b}</span>` : `<span style="color:#555">동생이 아직 취침 시간을 등록 안 했어요</span>`;
+  const hist = db.bedtimeHistory.length > 0 ? `<span style="font-size:0.75rem;color:#555">최근: ${db.bedtimeHistory.slice(-3).join(', ')}</span>` : '';
+  const setArea = role === 'defendant' ? `<div class="bedtime-set"><input class="bedtime-input" type="time" id="bt-input" value="${b||''}"><button class="btn-bedtime" onclick="setBedtime()">오늘 취침시간 등록</button></div>` : '';
+  banner.innerHTML = `<div class="bedtime-banner"><div class="bedtime-info">🌙 ${msg} ${hist}</div>${setArea}</div>`;
+}
+
+function setBedtime() {
+  const val = document.getElementById('bt-input').value;
+  if (!val) return;
+  if (db.bedtime) db.bedtimeHistory.push(db.bedtime);
+  if (db.bedtimeHistory.length > 7) db.bedtimeHistory = db.bedtimeHistory.slice(-7);
+  db.bedtime = val;
+  save(); renderBedtime();
+}
+
+function saveDeal(id) {
+  const val = document.getElementById('deal-' + id).value.trim();
+  if (!val) return;
+  const c = db.crimes.find(c => c.id === id);
+  if (!c) return;
+  c.deal = { text: val, status: 'pending' };
+  save(); render();
+}
+
+function respondDeal(id, accept) {
+  const c = db.crimes.find(c => c.id === id);
+  if (!c || !c.deal) return;
+  c.deal.status = accept ? 'accepted' : 'rejected';
+  save(); render();
+}
+
+function renderForm() {
+  const area = document.getElementById('add-form-area');
+  if (role !== 'prosecutor') { area.innerHTML = ''; return; }
+  const customOpts = db.customTypes.map(t => `<option value="custom:${t}">🔸 ${t}</option>`).join('');
+  const customTags = db.customTypes.length > 0 ? `
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+      ${db.customTypes.map(t => `
+        <span style="display:inline-flex;align-items:center;gap:4px;background:#1e1a0e;border:1px solid #c9a84c33;border-radius:6px;padding:3px 8px;font-size:0.78rem;color:#c9a84c;">
+          🔸 ${t}
+          <button onclick="deleteCustomType('${t}')" style="background:none;border:none;color:#c9a84c66;cursor:pointer;font-size:0.85rem;padding:0 2px;line-height:1;" title="삭제">✕</button>
+        </span>`).join('')}
+    </div>` : '';
+  area.innerHTML = `
+    <div class="section-title">⚖️ 새 죄목 추가</div>
+    <div class="add-form">
+      ${customTags}
+      <select id="f-type" onchange="onTypeChange()">
+        <option value="fart">💨 벽방구</option>
+        <option value="photo">📸 엽사 강제촬영</option>
+        ${customOpts}
+        <option value="new">✏️ 카테고리 직접 추가...</option>
+      </select>
+      <input type="text" id="f-custom-name" placeholder="새 카테고리 이름 입력 후 Enter" style="display:none" onkeydown="onCustomKey(event)">
+      <textarea id="f-desc" placeholder="죄목 설명을 입력하세요"></textarea>
+      <button class="btn-add" onclick="addCrime()">🔨 죄목 등록</button>
+    </div>
+  `;
+}
+
+function deleteCustomType(name) {
+  db.customTypes = db.customTypes.filter(t => t !== name);
+  save(); render();
+}
+
+function onTypeChange() {
+  const sel = document.getElementById('f-type');
+  const inp = document.getElementById('f-custom-name');
+  inp.style.display = sel.value === 'new' ? 'block' : 'none';
+  if (sel.value === 'new') inp.focus();
+}
+
+function onCustomKey(e) {
+  if (e.key !== 'Enter') return;
+  const inp = document.getElementById('f-custom-name');
+  const name = inp.value.trim();
+  if (!name) return;
+  if (!db.customTypes.includes(name)) { db.customTypes.push(name); save(); }
+  renderForm();
+  setTimeout(() => {
+    const sel = document.getElementById('f-type');
+    sel.value = 'custom:' + name;
+  }, 0);
+}
+
+function addCrime() {
+  let type = document.getElementById('f-type').value;
+  const desc = document.getElementById('f-desc').value.trim();
+  if (!desc || type === 'new') return;
+  const now = new Date();
+  const date = now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  db.crimes.unshift({ id: Date.now(), type, desc, count: 1, date, rebuttal: null, evidence: [] });
+  save(); render();
+}
+
+function changeCount(id, delta) {
+  const c = db.crimes.find(c => c.id === id);
+  if (!c) return;
+  c.count = Math.max(1, c.count + delta);
+  save(); render();
+}
+
+function startEdit(id) { editingId = id; render(); }
+function cancelEdit() { editingId = null; render(); }
+
+function saveEdit(id) {
+  const c = db.crimes.find(c => c.id === id);
+  if (!c) return;
+  const newType = document.getElementById('edit-type-' + id).value;
+  const newDesc = document.getElementById('edit-desc-' + id).value.trim();
+  if (!newDesc) return;
+  c.type = newType; c.desc = newDesc;
+  editingId = null;
+  save(); render();
+}
+
+function saveRebuttal(id) {
+  const val = document.getElementById('rb-' + id).value.trim();
+  if (!val) return;
+  const c = db.crimes.find(c => c.id === id);
+  if (!c) return;
+  c.rebuttal = val;
+  save(); render();
+}
+
+function triggerEvidence(id) { document.getElementById('ev-input-' + id).click(); }
+
+function addEvidence(id, input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const c = db.crimes.find(c => c.id === id);
+    if (!c) return;
+    if (!c.evidence) c.evidence = [];
+    c.evidence.push(e.target.result);
+    save(); render();
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function renderCrimes() {
+  const list = document.getElementById('crimes-list');
+  if (db.crimes.length === 0) {
+    list.innerHTML = '<div class="empty-msg">아직 등록된 죄목이 없습니다</div>';
+    return;
+  }
+  list.innerHTML = '';
+  db.crimes.forEach(c => {
+    const isCustom = c.type.startsWith('custom:');
+    const customName = isCustom ? c.type.replace('custom:', '') : '';
+    const badgeClass = c.type === 'fart' ? 'badge-fart' : c.type === 'photo' ? 'badge-photo' : 'badge-etc';
+    const badgeLabel = c.type === 'fart' ? '💨 벽방구' : c.type === 'photo' ? '📸 엽사' : `🔸 ${customName}`;
+    const isMe = role === 'prosecutor';
+    const isDefendant = role === 'defendant';
+    const isEditing = editingId === c.id;
+
+    let editHTML = '';
+    if (isEditing) {
+      const editCustomOpts = db.customTypes.map(t => `<option value="custom:${t}" ${c.type==='custom:'+t?'selected':''}>🔸 ${t}</option>`).join('');
+      editHTML = `
+        <div class="edit-form">
+          <select id="edit-type-${c.id}">
+            <option value="fart" ${c.type==='fart'?'selected':''}>💨 벽방구</option>
+            <option value="photo" ${c.type==='photo'?'selected':''}>📸 엽사 강제촬영</option>
+            ${editCustomOpts}
+          </select>
+          <textarea id="edit-desc-${c.id}">${c.desc}</textarea>
+          <button class="btn-edit-save" onclick="saveEdit(${c.id})">저장</button>
+          <button class="btn-edit-cancel" onclick="cancelEdit()">취소</button>
+        </div>`;
+    }
+
+    let rebuttalHTML = '';
+    if (c.rebuttal) {
+      rebuttalHTML = `
+        <div class="rebuttal-area">
+          <div class="rebuttal-label">⚪ 피고인 반박</div>
+          <div class="rebuttal-text">${c.rebuttal}</div>
+        </div>`;
+    } else if (isDefendant) {
+      rebuttalHTML = `
+        <div class="rebuttal-area">
+          <div class="rebuttal-label">⚪ 피고인 반박문 작성</div>
+          <textarea class="rebuttal-input" id="rb-${c.id}" placeholder="억울하면 여기에 반박하세요..."></textarea>
+          <button class="btn-rebuttal" onclick="saveRebuttal(${c.id})">반박 제출</button>
+        </div>`;
+    }
+
+    let dealHTML = '';
+    if (c.deal) {
+      const statusLabel = c.deal.status === 'accepted' ? '<span class="deal-status accepted">✅ 딜 수락됨</span>' : c.deal.status === 'rejected' ? '<span class="deal-status rejected">❌ 딜 거절됨</span>' : '';
+      const actions = c.deal.status === 'pending' && isMe ? `<div class="deal-actions"><button class="btn-accept" onclick="respondDeal(${c.id},true)">✅ 수락</button><button class="btn-reject" onclick="respondDeal(${c.id},false)">❌ 거절</button></div>` : statusLabel;
+      dealHTML = `
+        <div class="deal-area">
+          <div class="deal-label">💼 딜 협상</div>
+          <div class="deal-text">"${c.deal.text}"</div>
+          ${actions}
+        </div>`;
+    } else if (isDefendant) {
+      dealHTML = `
+        <div class="deal-area">
+          <div class="deal-label">💼 딜 제안하기</div>
+          <textarea class="deal-input" id="deal-${c.id}" placeholder="예: 이제 그만 벽방구를 멈추도록하지"></textarea>
+          <button class="btn-deal" onclick="saveDeal(${c.id})">딜 제안 전송 💼</button>
+        </div>`;
+    }
+
+    let evidenceHTML = '';
+    const photos = c.evidence || [];
+    if (photos.length > 0 || isDefendant) {
+      const imgs = photos.map(src => `<img class="evidence-img" src="${src}" onclick="window.open(this.src)">`).join('');
+      evidenceHTML = `
+        <div class="evidence-area">
+          <div class="evidence-label">📎 증거 사진</div>
+          <div class="evidence-grid">${imgs}</div>
+          ${isDefendant ? `
+            <button class="btn-evidence" onclick="triggerEvidence(${c.id})">📷 사진 추가</button>
+            <input type="file" class="photo-input" id="ev-input-${c.id}" accept="image/*" onchange="addEvidence(${c.id},this)">
+          ` : ''}
+        </div>`;
+    }
+
+    const div = document.createElement('div');
+    div.className = 'crime-card';
+    div.innerHTML = `
+      ${isMe ? `<div class="card-actions">
+        <button class="btn-action btn-edit" onclick="startEdit(${c.id})">수정</button>
+        <button class="btn-action btn-delete" onclick="deleteCrime(${c.id})">삭제</button>
+      </div>` : ''}
+      <div class="crime-header">
+        <span class="crime-badge ${badgeClass}">${badgeLabel}</span>
+        <span class="crime-desc">${c.desc}</span>
+      </div>
+      <div class="crime-meta">
+        <span class="crime-date">📅 ${c.date}</span>
+        <div class="counter-row">
+          ${isMe ? `<button class="counter-btn" onclick="changeCount(${c.id},-1)">−</button>` : ''}
+          <span class="counter-num">${c.count}회</span>
+          ${isMe ? `<button class="counter-btn" onclick="changeCount(${c.id},1)">+</button>` : ''}
+        </div>
+      </div>
+      ${editHTML}
+      ${evidenceHTML}
+      ${rebuttalHTML}
+      ${dealHTML}
+    `;
+    list.appendChild(div);
+  });
+}
+
+function deleteCrime(id) {
+  db.crimes = db.crimes.filter(c => c.id !== id);
+  save(); render();
+}
+
+function updateStats() {
+  const bar = document.getElementById('stats-bar');
+  const total = db.crimes.length;
+  const fart = db.crimes.filter(c => c.type === 'fart').reduce((s, c) => s + c.count, 0);
+  const photo = db.crimes.filter(c => c.type === 'photo').reduce((s, c) => s + c.count, 0);
+  const rb = db.crimes.filter(c => c.rebuttal).length;
+
+  let customCards = '';
+  db.customTypes.forEach(t => {
+    const cnt = db.crimes.filter(c => c.type === 'custom:' + t).reduce((s, c) => s + c.count, 0);
+    customCards += `<div class="stat-card"><div class="stat-num">${cnt}</div><div class="stat-label">🔸 ${t}</div></div>`;
+  });
+
+  bar.innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">총 죄목 수</div></div>
+    <div class="stat-card"><div class="stat-num">${fart}</div><div class="stat-label">벽방구 💨</div></div>
+    <div class="stat-card"><div class="stat-num">${photo}</div><div class="stat-label">엽사 📸</div></div>
+    ${customCards}
+    <div class="stat-card"><div class="stat-num">${rb}</div><div class="stat-label">반박 횟수</div></div>
+  `;
+}
+
+load();
+</script>
+</body>
+</html>
